@@ -34,7 +34,7 @@ const games = [
         server: "Asia",
         platform: "Mobile / PC / PS5",
         dateJoined: "2023/11/26",
-        installed: true,
+        installed: false,
         web: "https://hsr.hoyoverse.com/",
         download: {
             android: "https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea&pcampaignid=web_share",
@@ -708,7 +708,7 @@ const games = [
         platform: "Mobile / PC",
         genre: "rhythm",
         dateJoined: "2026/07/23",
-        installed: "false",
+        installed: "idle",
         web: "https://www.hololive-dreams.com/",
         download: {
             android: "https://play.google.com/store/apps/details?id=game.qualiarts.hololive.dreams.com",
@@ -776,7 +776,7 @@ const games = [
         platform: "Mobile",
         genre: "rhythm",
         dateJoined: "2026/09/24",
-        installed: true,
+        installed: "idle",
         web: "https://bang-dream-on.bushimo.jp/",
         download: {
             android: "https://play.google.com/store/apps/details?id=com.bushiroad.sirius",
@@ -812,6 +812,52 @@ const games = [
             color: "#ffe599",
             glow: "rgba(255, 229, 153, 0.4)",
             logo: "YS"
+        }
+    }, {
+        id: "bang_gbp-jp",
+        name: "バンドリ！ガールズバンドパーティ！",
+        uid: "https://bang-dream.bushimo.jp/",
+        ign: "WASABI9184",
+        server: "JP Server",
+        platform: "Mobile",
+        genre: "rhythm",
+        dateJoined: "2026/11/20",
+        installed: true,
+        web: "https://bang-dream.bushimo.jp/",
+        download: {
+            android: "https://play.google.com/store/apps/details?hl=ja&id=jp.co.craftegg.band",
+            ios: "https://apps.apple.com/jp/app/id1195834442",
+        },
+        theme: {
+            gradient: "linear-gradient(135deg, #0b2f35, #1fa2ff)",
+            color: "#ffe599",
+            glow: "rgba(255, 229, 153, 0.4)",
+            logo: "GBP"
+        }
+    },
+    {
+        id: "petitplanet",
+        name: "Petit Planet",
+        name_zh: "星布谷地",
+        name_ja: "プチプラネット",
+        uid: "800347997",
+        ign: "WASABISOCUTE",
+        server: "Asia",
+        platform: "Mobile / PC",
+        genre: "Cosmic Adventure",
+        dateJoined: "2026/12/04",
+        installed: false,
+        web: "https://planet.hoyoverse.com/",
+        download: {
+            android: "https://play.google.com/store/apps/details?id=com.HoYoverse.Planet",
+            ios: "https://apps.apple.com/cn/app/%E6%98%9F%E5%B8%83%E8%B0%B7%E5%9C%B0/id6776623426",
+            pc: "https://planet.hoyoverse.com/"
+        },
+        theme: {
+            gradient: "linear-gradient(135deg, #0b2f35, #1fa2ff)",
+            color: "#ffe599",
+            glow: "rgba(255, 229, 153, 0.4)",
+            logo: "Planet"
         }
     },
 ];
