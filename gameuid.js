@@ -860,4 +860,29 @@ const games = [
             logo: "Planet"
         }
     },
+    {
+        id: "sp",
+        name: "Silver Palace",
+        name_zh: "白银之城",
+        name_ja: "白銀の城",
+        uid: "3600232347",
+        ign: "WASABISOCUTE",
+        server: "Asia",
+        platform: "Mobile / PC",
+        genre: "rpg",
+        dateJoined: "2026/12/14",
+        installed: true,
+        web: "https://silverpalace.elementagames.com/",
+        download: {
+            android: "https://play.google.com/store/apps/details?id=com.elementagames.silverpalace.google",
+            ios: "https://apps.apple.com/us/app/silver-palace/id6758292278",
+            pc: "https://silverpalace.elementagames.com/"
+        },
+        theme: {
+            gradient: "linear-gradient(135deg, #0e1217, #243547)",
+            color: "#64748b",
+            glow: "rgba(100, 116, 139, 0.4)",
+            logo: "SP"
+        }
+    },
 ];
