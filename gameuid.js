@@ -776,7 +776,7 @@ const games = [
         platform: "Mobile",
         genre: "rhythm",
         dateJoined: "2026/09/24",
-        installed: "false,
+        installed: false,
         web: "https://bang-dream-on.bushimo.jp/",
         download: {
             android: "https://play.google.com/store/apps/details?id=com.bushiroad.sirius",
