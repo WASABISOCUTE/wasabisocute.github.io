@@ -107,7 +107,7 @@ const games = [
         platform: "Mobile",
         genre: "rhythm",
         dateJoined: "2024/12/02",
-        installed: true,
+        installed: "idle",
         web: "https://www.colorfulstage.com/",
         download: {
             android: "https://play.google.com/store/apps/details?id=com.sega.ColorfulStage.en",
@@ -320,7 +320,7 @@ const games = [
         platform: "Mobile / PC",
         genre: "rpg",
         dateJoined: "2026/04/26",
-        installed: true,
+        installed: "idle",
         web: "https://endfield.gryphline.com/",
         download: {
             android: "https://play.google.com/store/apps/details?id=com.gryphline.endfield.gp",
@@ -344,7 +344,7 @@ const games = [
         platform: "Mobile / PC / Console",
         genre: "rpg",
         dateJoined: "2026/04/29",
-        installed: "idle",
+        installed: false,
         web: "https://nte.perfectworld.com/",
         download: {
             android: "https://play.google.com/store/apps/details?id=com.hottagames.nte",
@@ -391,7 +391,7 @@ const games = [
         platform: "PC",
         genre: "sandbox",
         dateJoined: "2021/06",
-        installed: "idle",
+        installed: true,
         web: "https://www.minecraft.net/",
         download: {
             pc: "https://apps.microsoft.com/detail/9NXP44L49SHJ?hl=en-gb&gl=JP&ocid=pdpshare"
@@ -597,7 +597,7 @@ const games = [
         platform: "PC",
         genre: "fps",
         dateJoined: "2024",
-        installed: "idle",
+        installed: false,
         web: "https://playvalorant.com/",
         download: {
             pc: "https://playvalorant.com/",
@@ -619,7 +619,7 @@ const games = [
         platform: "Mobile",
         genre: "rhythm",
         dateJoined: "2026/07/11",
-        installed: "idle",
+        installed: false,
         web: "https://bleap.fun",
         download: {
             android: "https://play.google.com/store/apps/details?id=com.blp.bleap",
@@ -641,7 +641,7 @@ const games = [
         platform: "PC",
         genre: "rhythm",
         dateJoined: "2026/07/11",
-        installed: "idle",
+        installed: false,
         web: "https://osu.ppy.sh/",
         download: {
             pc: "https://osu.ppy.sh/",
@@ -708,7 +708,7 @@ const games = [
         platform: "Mobile / PC",
         genre: "rhythm",
         dateJoined: "2026/07/23",
-        installed: "idle",
+        installed: false,
         web: "https://www.hololive-dreams.com/",
         download: {
             android: "https://play.google.com/store/apps/details?id=game.qualiarts.hololive.dreams.com",
@@ -731,7 +731,7 @@ const games = [
         platform: "Mobile",
         genre: "rhythm",
         dateJoined: "2026/08/17",
-        installed: "idle",
+        installed: false,
         web: "www.asteryhthm.com",
         download: {
             android: "https://play.google.com/store/apps/details%3Fid%3Dcom.straycubic.asterhythm",
@@ -776,7 +776,7 @@ const games = [
         platform: "Mobile",
         genre: "rhythm",
         dateJoined: "2026/09/24",
-        installed: "idle",
+        installed: "false,
         web: "https://bang-dream-on.bushimo.jp/",
         download: {
             android: "https://play.google.com/store/apps/details?id=com.bushiroad.sirius",
@@ -822,7 +822,7 @@ const games = [
         platform: "Mobile",
         genre: "rhythm",
         dateJoined: "2026/11/20",
-        installed: true,
+        installed: false,
         web: "https://bang-dream.bushimo.jp/",
         download: {
             android: "https://play.google.com/store/apps/details?hl=ja&id=jp.co.craftegg.band",
