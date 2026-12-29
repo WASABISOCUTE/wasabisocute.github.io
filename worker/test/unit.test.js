@@ -205,18 +205,134 @@ test('timingSafeEqualString compares accurately', async () => {
     assert.equal(await timingSafeEqualString('short', 'much-longer-value'), false);
 });
 
-test('buildCorsHeaders restricts origin strictly', () => {
+test('buildCorsHeaders restricts origin strictly and normalizes trailing slash', () => {
     const allowedReq = new Request('https://gameuid-api.wasabisocute.workers.dev/api/submissions', {
         headers: { Origin: 'https://wasabisocute.github.io' }
     });
     const allowedHeaders = buildCorsHeaders(allowedReq, 'https://wasabisocute.github.io');
     assert.equal(allowedHeaders['Access-Control-Allow-Origin'], 'https://wasabisocute.github.io');
+    assert.equal(allowedHeaders['Access-Control-Allow-Methods'], 'GET, POST, PATCH, DELETE, OPTIONS');
+    assert.equal(allowedHeaders['Access-Control-Allow-Headers'], 'Content-Type, Authorization');
+    assert.equal(allowedHeaders['Access-Control-Max-Age'], '86400');
+    assert.equal(allowedHeaders['Vary'], 'Origin');
+
+    const trailingSlashHeaders = buildCorsHeaders(allowedReq, 'https://wasabisocute.github.io/');
+    assert.equal(trailingSlashHeaders['Access-Control-Allow-Origin'], 'https://wasabisocute.github.io');
 
     const evilReq = new Request('https://gameuid-api.wasabisocute.workers.dev/api/submissions', {
         headers: { Origin: 'https://evil.example' }
     });
     const evilHeaders = buildCorsHeaders(evilReq, 'https://wasabisocute.github.io');
     assert.equal(evilHeaders['Access-Control-Allow-Origin'], undefined);
+});
+
+test('Worker handles OPTIONS preflight and POST CORS for allowed, unauthorized, and same-origin requests', async () => {
+    const db = createMockD1();
+    const env = {
+        DB: db,
+        ALLOWED_ORIGIN: 'https://wasabisocute.github.io/',
+        RECAPTCHA: 'test-recaptcha-secret',
+        ADMIN_TOKEN: 'super-secret-admin-token-123456',
+        IP_HASH_SALT: 'test-salt-value',
+        RATE_LIMIT_WINDOW_SECONDS: '900',
+        CAPTCHA_THRESHOLD: '3',
+        HARD_RATE_LIMIT: '15'
+    };
+
+    // Allowed OPTIONS preflight
+    const preflightOk = await worker.fetch(
+        new Request('https://gameuid-api.wasabisocute.workers.dev/api/submissions', {
+            method: 'OPTIONS',
+            headers: {
+                Origin: 'https://wasabisocute.github.io',
+                'Access-Control-Request-Method': 'POST',
+                'Access-Control-Request-Headers': 'Content-Type'
+            }
+        }),
+        env
+    );
+    assert.equal(preflightOk.status, 204);
+    assert.equal(preflightOk.headers.get('Access-Control-Allow-Origin'), 'https://wasabisocute.github.io');
+    assert.equal(preflightOk.headers.get('Access-Control-Allow-Methods'), 'GET, POST, PATCH, DELETE, OPTIONS');
+    assert.equal(preflightOk.headers.get('Access-Control-Allow-Headers'), 'Content-Type, Authorization');
+    assert.equal(preflightOk.headers.get('Access-Control-Max-Age'), '86400');
+    assert.equal(preflightOk.headers.get('Vary'), 'Origin');
+
+    // Unauthorized OPTIONS preflight
+    const preflightEvil = await worker.fetch(
+        new Request('https://gameuid-api.wasabisocute.workers.dev/api/submissions', {
+            method: 'OPTIONS',
+            headers: {
+                Origin: 'https://evil.example',
+                'Access-Control-Request-Method': 'POST'
+            }
+        }),
+        env
+    );
+    assert.equal(preflightEvil.status, 403);
+    assert.equal(preflightEvil.headers.get('Access-Control-Allow-Origin'), null);
+
+    // Allowed POST with validation error still includes CORS header
+    const postBadAllowed = await worker.fetch(
+        new Request('https://gameuid-api.wasabisocute.workers.dev/api/submissions', {
+            method: 'POST',
+            headers: {
+                Origin: 'https://wasabisocute.github.io',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ game_name: '', uid: '' })
+        }),
+        env
+    );
+    assert.equal(postBadAllowed.status, 400);
+    assert.equal(postBadAllowed.headers.get('Access-Control-Allow-Origin'), 'https://wasabisocute.github.io');
+    assert.notEqual(postBadAllowed.headers.get('Access-Control-Allow-Origin'), '*');
+
+    // Allowed POST success includes CORS header
+    const postOkAllowed = await worker.fetch(
+        new Request('https://gameuid-api.wasabisocute.workers.dev/api/submissions', {
+            method: 'POST',
+            headers: {
+                Origin: 'https://wasabisocute.github.io',
+                'Content-Type': 'application/json',
+                'CF-Connecting-IP': '198.51.100.20'
+            },
+            body: JSON.stringify({ game_name: 'Genshin Impact', uid: '890809370' })
+        }),
+        env
+    );
+    assert.equal(postOkAllowed.status, 201);
+    assert.equal(postOkAllowed.headers.get('Access-Control-Allow-Origin'), 'https://wasabisocute.github.io');
+
+    // Unauthorized POST is rejected with 403 and no ACAO header
+    const postEvil = await worker.fetch(
+        new Request('https://gameuid-api.wasabisocute.workers.dev/api/submissions', {
+            method: 'POST',
+            headers: {
+                Origin: 'https://evil.example',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ game_name: 'Genshin Impact', uid: '890809370' })
+        }),
+        env
+    );
+    assert.equal(postEvil.status, 403);
+    assert.equal(postEvil.headers.get('Access-Control-Allow-Origin'), null);
+    assert.equal((await postEvil.json()).error, 'ORIGIN_NOT_ALLOWED');
+
+    // Same-origin admin login request from /admin is allowed
+    const sameOriginLogin = await worker.fetch(
+        new Request('https://gameuid-api.wasabisocute.workers.dev/api/admin/login', {
+            method: 'POST',
+            headers: {
+                Origin: 'https://gameuid-api.wasabisocute.workers.dev',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ token: env.ADMIN_TOKEN })
+        }),
+        env
+    );
+    assert.equal(sameOriginLogin.status, 200);
 });
 
 test('Worker enforces rate limit, reCAPTCHA after 3 submissions, and admin auth', async () => {

@@ -79,19 +79,40 @@ export async function verifyRecaptcha(token, secret, remoteIp) {
 }
 
 /**
+ * Normalize an origin string by trimming whitespace and removing trailing slashes.
+ */
+export function normalizeOrigin(origin) {
+    if (typeof origin !== 'string') return '';
+    return origin.trim().replace(/\/+$/, '');
+}
+
+/**
+ * Check whether the request's Origin header matches the allowed origin exactly.
+ * Returns:
+ * - true  if requestOrigin matches normalized allowedOrigin
+ * - false otherwise
+ */
+export function isAllowedOrigin(request, allowedOrigin) {
+    const requestOrigin = normalizeOrigin(request.headers.get('Origin'));
+    const normalizedAllowed = normalizeOrigin(allowedOrigin);
+    return Boolean(requestOrigin && normalizedAllowed && requestOrigin === normalizedAllowed);
+}
+
+/**
  * Build CORS headers restricted strictly to the configured production origin.
+ * Never emits Access-Control-Allow-Origin: *.
  */
 export function buildCorsHeaders(request, allowedOrigin) {
     const headers = {
-        Vary: 'Origin',
-        'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-        'Access-Control-Max-Age': '86400'
+        Vary: 'Origin'
     };
 
-    const requestOrigin = request.headers.get('Origin');
-    if (requestOrigin && allowedOrigin && requestOrigin === allowedOrigin) {
-        headers['Access-Control-Allow-Origin'] = allowedOrigin;
+    const normalizedAllowed = normalizeOrigin(allowedOrigin);
+    if (isAllowedOrigin(request, normalizedAllowed)) {
+        headers['Access-Control-Allow-Origin'] = normalizedAllowed;
+        headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS';
+        headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
+        headers['Access-Control-Max-Age'] = '86400';
     }
 
     return headers;

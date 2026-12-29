@@ -1,12 +1,12 @@
 name = "gameuid-api"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
+preview_urls = false
 
 [[d1_databases]]
 binding = "DB"
 database_name = "gameuid-db"
-# Replace with your actual D1 database ID from `wrangler d1 list` or Cloudflare Dashboard
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "f219dfe0-6834-4570-8081-bf944138cb2c"
 
 [vars]
 ALLOWED_ORIGIN = "https://wasabisocute.github.io"
@@ -14,7 +14,8 @@ RATE_LIMIT_WINDOW_SECONDS = "900"
 CAPTCHA_THRESHOLD = "3"
 HARD_RATE_LIMIT = "15"
 
-# Required secrets (set via `npx wrangler secret put <NAME>`, NEVER commit values):
-# - RECAPTCHA      (already configured — Google reCAPTCHA v2 secret key)
-# - ADMIN_TOKEN    (strong random token for administrator authentication)
-# - IP_HASH_SALT   (random salt for SHA-256 hashing of client IPs)
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true

@@ -13,6 +13,8 @@ import {
     buildCorsHeaders,
     extractBearerToken,
     hashIp,
+    isAllowedOrigin,
+    normalizeOrigin,
     securityHeaders,
     timingSafeEqualString,
     verifyRecaptcha
@@ -28,7 +30,7 @@ const encoder = new TextEncoder();
 
 function getConfig(env) {
     return {
-        allowedOrigin: env.ALLOWED_ORIGIN || 'https://wasabisocute.github.io',
+        allowedOrigin: normalizeOrigin(env.ALLOWED_ORIGIN || 'https://wasabisocute.github.io'),
         windowSeconds: Math.max(60, Number.parseInt(env.RATE_LIMIT_WINDOW_SECONDS || '900', 10) || 900),
         captchaThreshold: Math.max(1, Number.parseInt(env.CAPTCHA_THRESHOLD || '3', 10) || 3),
         hardRateLimit: Math.max(3, Number.parseInt(env.HARD_RATE_LIMIT || '15', 10) || 15)
@@ -362,7 +364,18 @@ export default {
     async fetch(request, env, ctx) {
         const config = getConfig(env);
         const url = new URL(request.url);
+        const requestOrigin = normalizeOrigin(request.headers.get('Origin'));
+        const isSameOrigin = Boolean(requestOrigin && requestOrigin === normalizeOrigin(url.origin));
+        const originAllowed = isAllowedOrigin(request, config.allowedOrigin);
         const corsHeaders = buildCorsHeaders(request, config.allowedOrigin);
+
+        if (url.pathname.startsWith('/api/') && requestOrigin && !isSameOrigin && !originAllowed) {
+            return jsonResponse(
+                { ok: false, error: 'ORIGIN_NOT_ALLOWED', message: 'Origin is not allowed.' },
+                403,
+                corsHeaders
+            );
+        }
 
         if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
             return new Response(null, {
