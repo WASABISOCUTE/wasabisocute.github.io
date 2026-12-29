@@ -1,0 +1,13 @@
+{
+  "name": "gameuid-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker backend for WASABISOCUTE Game UID submissions",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/unit.test.js",
+    "rollback": "wrangler rollback"
+  }
+}

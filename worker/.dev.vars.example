@@ -1,0 +1,11 @@
+# Copy this file to `.dev.vars` for local `wrangler dev --local` testing.
+# NEVER commit `.dev.vars` to GitHub.
+
+# Google reCAPTCHA v2 secret key (for local testing you can use Google's official test secret)
+RECAPTCHA=
+
+# Strong random administrator token (e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`)
+ADMIN_TOKEN=
+
+# Random salt used to hash client IPs before storing in `submission_attempts`
+IP_HASH_SALT=
