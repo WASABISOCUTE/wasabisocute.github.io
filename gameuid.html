@@ -803,6 +803,40 @@
             box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
         }
 
+        .btn-whatsapp:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .submit-status {
+            display: none;
+            font-size: 12px;
+            line-height: 1.4;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(120, 140, 255, 0.25);
+            background: rgba(99, 102, 241, 0.1);
+            color: #c7d2fe;
+        }
+
+        .submit-status.active {
+            display: block;
+        }
+
+        .submit-status.error {
+            border-color: rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+        }
+
+        .submit-status.success {
+            border-color: rgba(16, 185, 129, 0.45);
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+        }
+
         /* Toast Notification */
         .toast {
             position: fixed;
@@ -1145,20 +1179,19 @@
                     </div>
 
                     <div class="modal-user-input-section">
-                        <input type="text" class="modal-input" id="userUidInput" placeholder="Your UID (Required)" />
-                        <input type="text" class="modal-input" id="userNameInput" placeholder="Your Name (Optional)" />
-                        <input type="text" class="modal-input" id="userMessageInput" placeholder="Message (Optional)" />
+                        <input type="text" class="modal-input" id="userUidInput" maxlength="64" placeholder="Your UID (Required)" />
+                        <input type="text" class="modal-input" id="userNameInput" maxlength="64" placeholder="Your Name (Optional)" />
+                        <input type="text" class="modal-input" id="userMessageInput" maxlength="500" placeholder="Message (Optional)" />
                         <div id="recaptcha-container" style="display: none; align-self: center; margin-top: 5px;">
                             <div class="g-recaptcha" data-sitekey="6Ld7TmYtAAAAAIOJP7yJ-CTZVsPSEauve1Qr1yJj"
                                 data-callback="onRecaptchaSuccess" data-expired-callback="onRecaptchaExpired"></div>
                         </div>
-                        <button class="btn-action btn-whatsapp" id="sendWaBtn">
+                        <div id="submitStatus" class="submit-status" role="status" aria-live="polite"></div>
+                        <button class="btn-action btn-whatsapp" id="sendWaBtn" type="button">
                             <svg class="svg-icon" viewBox="0 0 24 24">
-                                <path
-                                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"
-                                    fill="currentColor"></path>
+                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" fill="currentColor"></path>
                             </svg>
-                            <span id="txtSendWa">Send via WhatsApp</span>
+                            <span id="txtSendWa">Submit UID</span>
                         </button>
                     </div>
 
@@ -1234,7 +1267,14 @@
                 yourUid: "Your UID (Required)",
                 yourName: "Your Name (Optional)",
                 yourMessage: "Message (Optional)",
-                sendWa: "Send via WhatsApp",
+                sendWa: "Submit UID",
+                submitting: "Submitting...",
+                submitSuccess: "UID submitted successfully!",
+                captchaRequired: "Please complete the reCAPTCHA verification to continue.",
+                captchaInvalid: "reCAPTCHA verification failed. Please try again.",
+                rateLimited: "Too many submissions. Please try again later.",
+                submitFailed: "Submission failed. Please check your input and try again.",
+                networkError: "Network error. Please try again.",
                 shareToggle: "Share UID",
                 errUidRequired: "Please enter your UID first!",
                 dataMap: {
@@ -1273,7 +1313,14 @@
                 yourUid: "你的 UID (必填)",
                 yourName: "你的昵称 (选填)",
                 yourMessage: "你想说的话 (选填)",
-                sendWa: "通过 WhatsApp 发送",
+                sendWa: "提交 UID",
+                submitting: "提交中...",
+                submitSuccess: "UID 提交成功！",
+                captchaRequired: "请完成 reCAPTCHA 验证以继续。",
+                captchaInvalid: "reCAPTCHA 验证失败，请重试。",
+                rateLimited: "提交次数过多，请稍后再试。",
+                submitFailed: "提交失败，请检查输入后重试。",
+                networkError: "网络错误，请稍后重试。",
                 shareToggle: "分享 UID",
                 errUidRequired: "请先输入你的 UID！",
                 dataMap: {
@@ -1309,7 +1356,14 @@
                 yourUid: "あなたの UID (必須)",
                 yourName: "お名前 (任意)",
                 yourMessage: "メッセージ (任意)",
-                sendWa: "WhatsAppで送信",
+                sendWa: "UID を送信",
+                submitting: "送信中...",
+                submitSuccess: "UID を送信しました！",
+                captchaRequired: "続行するにはreCAPTCHA認証を完了してください。",
+                captchaInvalid: "reCAPTCHA認証に失敗しました。もう一度お試しください。",
+                rateLimited: "送信回数が多すぎます。しばらくしてからもう一度お試しください。",
+                submitFailed: "送信に失敗しました。入力内容を確認してください。",
+                networkError: "ネットワークエラーが発生しました。もう一度お試しください。",
                 shareToggle: "UIDをシェア",
                 errUidRequired: "先にUIDを入力してください！",
                 dataMap: {
@@ -1360,7 +1414,9 @@
         const userMessageInput = document.getElementById("userMessageInput");
         const sendWaBtn = document.getElementById("sendWaBtn");
         const toggleWaBtn = document.getElementById("toggleWaBtn");
+        const submitStatus = document.getElementById("submitStatus");
         const modalUserInputSection = document.querySelector(".modal-user-input-section");
+        const API_BASE_URL = "https://gameuid-api.wasabisocute.workers.dev";
 
         function getTransText(val) {
             return i18n[currentLang].dataMap[val] || val;
@@ -1536,6 +1592,8 @@
             userNameInput.value = "";
             userMessageInput.value = "";
             modalUserInputSection.classList.remove("active");
+            if (typeof clearSubmitStatus === 'function') clearSubmitStatus();
+            if (typeof resetRecaptchaState === 'function') resetRecaptchaState(true);
 
             if (gameNote) {
                 modalNoteBox.style.display = "flex";
@@ -1613,7 +1671,11 @@
             navigator.clipboard.writeText(text).catch(() => { });
         }
 
-        function showToast() {
+        function showToast(customMessage) {
+            const toastText = document.getElementById("txtToast");
+            if (toastText) {
+                toastText.textContent = customMessage || i18n[currentLang].toastSuccess;
+            }
             copyToast.classList.add("active");
             setTimeout(() => copyToast.classList.remove("active"), 2500);
         }
@@ -1632,12 +1694,48 @@
         });
 
         let recaptchaVerified = false;
+        let recaptchaToken = "";
+        let isSubmitting = false;
+
         window.onRecaptchaSuccess = function (token) {
-            recaptchaVerified = true;
+            recaptchaToken = typeof token === 'string' ? token : "";
+            recaptchaVerified = Boolean(recaptchaToken);
+            if (recaptchaVerified) {
+                clearSubmitStatus();
+            }
         };
         window.onRecaptchaExpired = function () {
+            recaptchaToken = "";
             recaptchaVerified = false;
         };
+
+        function setSubmitStatus(message, type = '') {
+            if (!submitStatus) return;
+            submitStatus.textContent = message;
+            submitStatus.className = 'submit-status active' + (type ? ` ${type}` : '');
+        }
+
+        function clearSubmitStatus() {
+            if (!submitStatus) return;
+            submitStatus.textContent = '';
+            submitStatus.className = 'submit-status';
+        }
+
+        function resetRecaptchaState(hideContainer = false) {
+            if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.reset === 'function') {
+                try { grecaptcha.reset(); } catch (e) { }
+            }
+            recaptchaToken = "";
+            recaptchaVerified = false;
+            if (hideContainer) {
+                const recaptchaContainer = document.getElementById('recaptcha-container');
+                if (recaptchaContainer) recaptchaContainer.style.display = 'none';
+            }
+        }
+
+        function showToastMessage(msg) {
+            showToast(msg);
+        }
 
         function getSendHistory() {
             let history = [];
@@ -1667,47 +1765,93 @@
             document.cookie = `uidSendHistory=${encodeURIComponent(JSON.stringify(history))}; expires=${expires}; path=/`;
         }
 
-        sendWaBtn.addEventListener("click", () => {
+        sendWaBtn.addEventListener("click", async () => {
+            if (isSubmitting) return;
+            const currentDict = i18n[currentLang];
+            clearSubmitStatus();
+
             const uid = userUidInput.value.trim();
             if (!uid) {
-                alert(i18n[currentLang].errUidRequired);
+                setSubmitStatus(currentDict.errUidRequired, 'error');
+                userUidInput.focus();
                 return;
             }
+
             const name = userNameInput.value.trim();
-            const msg = userMessageInput.value.trim();
-            const gameName = modalGameTitle.textContent;
+            const message = userMessageInput.value.trim();
+            const gameName = (activeGame && activeGame.name) ? activeGame.name : modalGameTitle.textContent.trim();
 
             const now = Date.now();
-            let sendHistory = getSendHistory();
-            sendHistory = sendHistory.filter(time => now - time < 15 * 60 * 1000);
+            let sendHistory = getSendHistory().filter(time => now - time < 15 * 60 * 1000);
+            const recaptchaContainer = document.getElementById('recaptcha-container');
 
-            if (sendHistory.length >= 3) {
-                const recaptchaContainer = document.getElementById('recaptcha-container');
-                if (recaptchaContainer.style.display === 'none') {
-                    recaptchaContainer.style.display = 'block';
-                    return;
-                }
-
-                if (!recaptchaVerified) {
-                    alert(currentLang === 'zh' ? "请完成 reCAPTCHA 验证以继续。" : (currentLang === 'ja' ? "続行するにはreCAPTCHA認証を完了してください。" : "Please complete the reCAPTCHA verification to continue."));
-                    return;
-                }
+            // Local history is only a UX hint; the Worker enforces authoritative rate limiting.
+            if (sendHistory.length >= 3 && !recaptchaVerified) {
+                recaptchaContainer.style.display = 'block';
+                setSubmitStatus(currentDict.captchaRequired, 'error');
+                return;
             }
 
-            let text = `${gameName}: ${uid}\n`;
-            text += `<${name || 'Anonymous'}>: ${msg || ''}`;
+            const labelEl = document.getElementById("txtSendWa");
+            isSubmitting = true;
+            sendWaBtn.disabled = true;
+            if (labelEl) labelEl.textContent = currentDict.submitting;
 
-            const contact = atob("NjAxMTIwOTA0MTgy");
-            const waUrl = `https://wa.me/${contact}?text=${encodeURIComponent(text)}`;
-            window.open(waUrl, '_blank');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/submissions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        game_name: gameName,
+                        uid,
+                        name,
+                        message,
+                        recaptchaToken
+                    })
+                });
 
-            sendHistory.push(now);
-            saveSendHistory(sendHistory);
+                const data = await response.json().catch(() => ({}));
 
-            if (sendHistory.length > 3) {
-                if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
-                recaptchaVerified = false;
-                document.getElementById('recaptcha-container').style.display = 'none';
+                if (response.ok && data.ok) {
+                    sendHistory.push(Date.now());
+                    saveSendHistory(sendHistory);
+
+                    userUidInput.value = "";
+                    userNameInput.value = "";
+                    userMessageInput.value = "";
+
+                    resetRecaptchaState(true);
+
+                    setSubmitStatus(currentDict.submitSuccess, 'success');
+                    showToastMessage(currentDict.submitSuccess);
+                    return;
+                }
+
+                if (response.status === 403 && (data.error === 'CAPTCHA_REQUIRED' || data.error === 'CAPTCHA_INVALID')) {
+                    recaptchaContainer.style.display = 'block';
+                    if (data.error === 'CAPTCHA_INVALID') {
+                        resetRecaptchaState(false);
+                        setSubmitStatus(currentDict.captchaInvalid, 'error');
+                    } else {
+                        setSubmitStatus(currentDict.captchaRequired, 'error');
+                    }
+                    return;
+                }
+
+                if (response.status === 429) {
+                    setSubmitStatus(currentDict.rateLimited, 'error');
+                    return;
+                }
+
+                setSubmitStatus(data.message || currentDict.submitFailed, 'error');
+            } catch (e) {
+                setSubmitStatus(currentDict.networkError, 'error');
+            } finally {
+                isSubmitting = false;
+                sendWaBtn.disabled = false;
+                if (labelEl) labelEl.textContent = currentDict.sendWa;
             }
         });
 
